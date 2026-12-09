@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台大吃什麼？ | 公館與台大美食地圖</title>
+  <style>
+    :root {
+      --primary: #8B1E1E;
+      --primary-dark: #6C1414;
+      --primary-light: #FDF2F2;
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --accent-green: #10B981;
+      --accent-blue: #0284C7;
+      --accent-red: #EF4444;
+      --accent-purple: #8B5CF6;
+      --border: #E2E8F0;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text-main); line-height: 1.5; padding-bottom: 50px; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #4A0E0E 100%);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(139, 30, 30, 0.25);
+    }
+    header h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.5px; }
+
+    .nav-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: -20px auto 25px;
+      max-width: 650px;
+      padding: 0 15px;
+    }
+    .tab-btn {
+      flex: 1;
+      background: white;
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .container { max-width: 780px; margin: 0 auto; padding: 0 16px; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 6 大情境標籤快篩列 */
+    .tag-filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+      scrollbar-width: thin;
+    }
+    .tag-filter-chip {
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      padding: 7px 15px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tag-filter-chip:hover, .tag-filter-chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* 標籤即時連動小卡片預覽區 */
+    .tag-preview-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .preview-scroll-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .mini-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mini-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .mini-card-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mini-card-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #F1F5F9;
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .mode-item {
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-item.active { background: white; color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.06); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: white;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+    .checkbox-group { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+    .checkbox-item { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; }
+
+    .btn-main {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(139, 30, 30, 0.3);
+      transition: all 0.2s;
+    }
+    .btn-main:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* 推薦卡片 */
+    .result-box {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFCFF 100%);
+      border: 2px solid #E0E7FF;
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-top: 20px;
+      display: none;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .res-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .res-title { font-size: 1.6rem; font-weight: 800; color: var(--text-main); }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #DCFCE7;
+      color: #166534;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      transition: all 0.2s ease;
+    }
+    .status-badge::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
+
+    .res-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tag { background: #F1F5F9; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; }
+    .tag-category { background: var(--primary-light); color: var(--primary-dark); }
+
+    .res-desc {
+      background: #F8FAFC;
+      border: 1px dashed var(--border);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: #334155;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; font-size: 0.9rem; }
+    .info-item { display: flex; align-items: center; gap: 6px; }
+
+    .reason-banner {
+      background: #EFF6FF;
+      border-left: 4px solid var(--accent-blue);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.9rem;
+      color: #1E40AF;
+      margin-bottom: 18px;
+      transition: all 0.2s ease;
+    }
+
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn-accept { background: var(--accent-green); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-reject { background: #EA580C; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    
+    .quick-avoid-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .btn-quick-avoid {
+      flex: 1;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-quick-avoid:hover {
+      background: #FEE2E2;
+      color: var(--accent-red);
+      border-color: #FECACA;
+    }
+
+    .btn-map {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--accent-blue);
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      margin-top: 10px;
+    }
+
+    .stat-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .stat-card { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.8rem; color: var(--text-muted); }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+
+    .btn-del {
+      background: none;
+      border: 1px solid #FECACA;
+      color: var(--accent-red);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-del:hover { background: #FEE2E2; }
+
+    .btn-restore {
+      background: none;
+      border: 1px solid #BFDBFE;
+      color: var(--accent-blue);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-restore:hover { background: #EFF6FF; }
+
+    .inp-price-edit {
+      width: 75px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: right;
+    }
+
+    .sub-panel-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .avoid-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-left: 6px;
+    }
+    .badge-perm { background: #FEE2E2; color: #991B1B; }
+    .badge-timed { background: #FEF3C7; color: #92400E; }
+    .badge-session { background: #F1F5F9; color: #475569; }
+
+    .fallback-alert {
+      background: #FEF3C7;
+      border-left: 4px solid #F59E0B;
+      color: #92400E;
+      padding: 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.9rem;
+      margin-top: 15px;
+      display: none;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🍽️ 台大吃什麼？</h1>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('recommend')">✨ 智慧推薦</button>
+    <button class="tab-btn" onclick="switchTab('all')">🗺️ 瀏覽 52 家名店</button>
+    <button class="tab-btn" onclick="switchTab('history')">📜 用餐紀錄與統計</button>
+    <button class="tab-btn" onclick="switchTab('excluded')">🚫 避開名單管理</button>
+  </div>
+
+  <div class="container">
+
+    <!-- 頁籤 1：推薦引擎 -->
+    <div id="tab-recommend">
+      <div class="card">
+        <div class="section-title">🏷️ 情境標籤快篩（點選即時展開對應店家）</div>
+        <div class="tag-filter-bar">
+          <div class="tag-filter-chip active" onclick="selectCategoryTag('all', this)">全部 52 家</div>
+          <div class="tag-filter-chip" onclick="selectCategoryTag('水源市場', this)">🛒 水源市場正餐</div>
+          <div class="tag-filter-chip" onclick="selectCategoryTag('經典台味', this)">🥢 經典台味小吃</div>
+          <div class="tag-filter-chip" onclick="selectCategoryTag('日式拉麵咖哩', this)">🍜 日式拉麵與咖哩</div>
+          <div class="tag-filter-chip" onclick="selectCategoryTag('異國特色', this)">🌍 異國特色料理</div>
+          <div class="tag-filter-chip" onclick="selectCategoryTag('火鍋燒烤聚餐', this)">🥩 火鍋燒烤聚餐</div>
+          <div class="tag-filter-chip" onclick="selectCategoryTag('早午餐咖啡甜點', this)">☕ 咖啡甜點早午餐</div>
+        </div>
+
+        <!-- 標籤即時連動小卡片預覽區 -->
+        <div id="tag-preview-section" class="tag-preview-box">
+          <div class="preview-header">
+            <span id="preview-tag-title">📌 目前類別：全部餐廳 (共 52 家)</span>
+            <span style="font-size: 0.8rem; color: var(--accent-blue); cursor: pointer;" onclick="switchTab('all')">查看完整詳情 ↗</span>
+          </div>
+          <div id="preview-mini-cards" class="preview-scroll-grid">
+            <!-- 動態載入 mini cards -->
+          </div>
+        </div>
+
+        <div class="mode-switch">
+          <div class="mode-item active" id="mode-quick" onclick="setMode('quick')">⚡ 幫我決定 (不想動腦模式)</div>
+          <div class="mode-item" id="mode-custom" onclick="setMode('custom')">🎯 自行設定條件 (區域/預算)</div>
+        </div>
+
+        <div id="custom-filters" style="display: none;">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>商圈區域</label>
+              <select id="sel-area" class="form-control" onchange="onTimingOrFilterChange()">
+                <option value="不限">不限區域</option>
+                <option value="公館商圈">公館商圈</option>
+                <option value="水源市場">水源市場</option>
+                <option value="溫州街/新南">溫州街 / 新南</option>
+                <option value="118巷">118巷 (台大後門)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>預算上限</label>
+              <select id="sel-budget" class="form-control" onchange="onTimingOrFilterChange()">
+                <option value="0">不限預算</option>
+                <option value="60">60 元以內 (銅板點心)</option>
+                <option value="120">120 元以內 (平價便當/小吃)</option>
+                <option value="200">200 元以內 (學生正餐/定食)</option>
+                <option value="350">350 元以內 (精緻義麵/拉麵)</option>
+                <option value="800">800 元以內 (聚餐火鍋燒烤)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 用餐時間與「星期幾」設定 -->
+        <div class="grid-2">
+          <div class="form-group">
+            <label>用餐時段模式</label>
+            <select id="sel-time-type" class="form-control" onchange="toggleCustomTime()">
+              <option value="now">現在吃 (比對目前真實星期與時間)</option>
+              <option value="custom">指定預計時間與星期 (自選)</option>
+            </select>
+          </div>
+
+          <!-- 自選星期與時段 -->
+          <div id="group-custom-time-wrap" class="grid-2" style="display: none;">
+            <div class="form-group">
+              <label>指定星期</label>
+              <select id="sel-day" class="form-control" onchange="onTimingOrFilterChange()">
+                <option value="auto">今天星期 (預設)</option>
+                <option value="Mon">星期一</option>
+                <option value="Tue">星期二</option>
+                <option value="Wed">星期三</option>
+                <option value="Thu">星期四</option>
+                <option value="Fri">星期五</option>
+                <option value="Sat">星期六</option>
+                <option value="Sun">星期日</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>指定時間</label>
+              <input type="time" id="inp-time" class="form-control" value="12:30" onchange="onTimingOrFilterChange()">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>飲食限制</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" id="chk-no-beef" onchange="onTimingOrFilterChange()"> 不吃牛肉</label>
+            <label class="checkbox-item"><input type="checkbox" id="chk-veg" onchange="onTimingOrFilterChange()"> 素食友善 / 全素</label>
+          </div>
+        </div>
+
+        <button class="btn-main" onclick="startRecommend()">🎲 為我推薦一家餐廳！</button>
+
+        <div id="fallback-msg" class="fallback-alert"></div>
+
+        <!-- 推薦卡片 -->
+        <div id="result-card" class="result-box">
+          <div class="res-header">
+            <div>
+              <div id="res-name" class="res-title">藍家割包</div>
+              <div id="res-tags" class="res-tags"></div>
+            </div>
+            <span class="status-badge" id="res-status-badge">營業中</span>
+          </div>
+
+          <div id="res-desc" class="res-desc">台大知名的排隊割包老店，滷肉可自訂肥瘦比例，搭配酸菜、花生粉與香菜十分經典。</div>
+
+          <div class="info-grid">
+            <div class="info-item">📍 區域：<strong id="res-area">公館商圈</strong></div>
+            <div class="info-item">💰 均價：約 <strong id="res-price">75</strong> 元</div>
+            <div class="info-item" style="grid-column: span 2;">⏰ 指定日營業：<span id="res-hours">11:00~23:00</span></div>
+          </div>
+
+          <div class="reason-banner" id="res-reason-banner">
+            💡 <strong>推薦理由：</strong><span id="res-reason">公館老字號經典，現在確認營業中，且近期未曾吃過。</span>
+          </div>
+
+          <div class="action-row">
+            <button class="btn-accept" id="btn-card-accept" onclick="acceptCurrent()">✅ 就吃這家 (保存紀錄)</button>
+            <button class="btn-reject" onclick="rejectAndNext()">🔄 換一家 (排除此店)</button>
+          </div>
+
+          <!-- 快捷避開按鈕列 -->
+          <div class="quick-avoid-row">
+            <span style="font-size: 0.8rem; color: var(--text-muted); align-self: center;">快捷避開：</span>
+            <button class="btn-quick-avoid" onclick="quickAvoidCurrent('days_7')">⏱️ 避開 7 天</button>
+            <button class="btn-quick-avoid" onclick="quickAvoidCurrent('permanent')">♾️ 永久避開此店</button>
+          </div>
+
+          <a id="res-map" href="#" target="_blank" class="btn-map">📍 在 Google Maps 查看地標與真實評價 ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 頁籤 2：全部餐廳清單 -->
+    <div id="tab-all" style="display: none;">
+      <div class="card">
+        <div class="section-title">🗺️ 公館與台大周邊 52 家精選名店</div>
+        <div style="margin-bottom: 15px;">
+          <input type="text" id="inp-search" class="form-control" placeholder="🔍 搜尋店名、商圈、分類或特色 (例如：拉麵、吃到飽、小菜無限續、芋頭)..." oninput="filterAllRestaurants()">
+        </div>
+        <div id="all-restaurants-list"></div>
+      </div>
+    </div>
+
+    <!-- 頁籤 3：歷史紀錄與統計 -->
+    <div id="tab-history" style="display: none;">
+      <div class="card">
+        <div class="section-title">
+          <span>📊 我的用餐數據統計</span>
+          <button class="btn-del" onclick="clearAllHistory()" style="font-weight: 600;">🧹 清空所有歷史紀錄</button>
+        </div>
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="stat-val" id="stat-count">0</div>
+            <div class="stat-lbl">累積用餐次數</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stat-spend">$0</div>
+            <div class="stat-lbl">平均每餐花費</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stat-area">無</div>
+            <div class="stat-lbl">最常造訪商圈</div>
+          </div>
+        </div>
+
+        <!-- 手動補登用餐小表單 -->
+        <div class="sub-panel-box">
+          <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; color: var(--primary);">
+            ➕ 手動補登用餐紀錄 (自選餐廳與花費)
+          </div>
+          <div class="grid-3" style="margin-bottom: 8px;">
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-muted);">選擇餐廳</label>
+              <select id="sel-manual-rest" class="form-control" onchange="onManualSelectRest()">
+                <!-- 自動填充 52 家餐廳選項 -->
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-muted);">消費金額 (元)</label>
+              <input type="number" id="inp-manual-price" class="form-control" value="100">
+            </div>
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-muted);">&nbsp;</label>
+              <button class="btn-main" style="padding: 10px; font-size: 0.9rem;" onclick="addManualRecord()">記一筆！</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top: 15px;">
+          <span>📜 用餐歷史明細（金額可直接在框內輸入修改，即時重新計算！）</span>
+        </div>
+        <div id="history-list"></div>
+      </div>
+    </div>
+
+    <!-- 頁籤 4：避開名單管理中心 (強大自訂時限與永久避開) -->
+    <div id="tab-excluded" style="display: none;">
+      <div class="card">
+        <div class="section-title">
+          <span>🚫 避開與排除清單管理中心</span>
+          <button class="btn-del" onclick="clearAllExcluded()" style="font-weight: 600;">🧹 清空所有避開店家</button>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 15px;">
+          設定店家避開模式：包含「♾️ 永久避開 (不再推薦)」、「⏱️ 設定時限避開 (如 3 天、7 天或自訂時間倒數)」、以及用餐自動冷卻。時限結束後系統會自動解鎖恢復推薦！
+        </p>
+
+        <!-- 自訂進階避開設定面板 -->
+        <div class="sub-panel-box">
+          <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 10px; color: var(--primary);">
+            ⚙️ 新增自訂避開設定
+          </div>
+          
+          <div class="grid-2" style="margin-bottom: 10px;">
+            <div>
+              <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted);">選擇欲避開的餐廳</label>
+              <select id="sel-advance-avoid-rest" class="form-control">
+                <!-- 52 家餐廳 -->
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted);">避開時限模式</label>
+              <select id="sel-advance-avoid-type" class="form-control" onchange="toggleCustomAvoidDateInput()">
+                <option value="permanent">♾️ 永久避開 (踩雷/不再推薦，直到手動解除)</option>
+                <option value="days_1">⏱️ 避開 1 天 (明天即恢復)</option>
+                <option value="days_3">⏱️ 避開 3 天 (標準冷卻)</option>
+                <option value="days_7" selected>⏱️ 避開 7 天 (一週內不想吃)</option>
+                <option value="days_30">⏱️ 避開 1 個月 (暫時封存)</option>
+                <option value="custom">📅 自訂解鎖日期與時間</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="wrap-custom-avoid-dt" style="display: none; margin-bottom: 10px;">
+            <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted);">選擇解鎖時間 (在此時間前不推薦)</label>
+            <input type="datetime-local" id="inp-custom-avoid-dt" class="form-control">
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 6px;">
+            <input type="text" id="inp-avoid-note" class="form-control" placeholder="可選填備註原因 (例如：吃膩了、暫時整修中、嚴重過敏...)" style="flex: 1;">
+            <button class="btn-main" style="width: auto; padding: 10px 22px; font-size: 0.92rem; white-space: nowrap;" onclick="submitAdvanceAvoidRule()">加入避開名單</button>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top: 15px;">
+          <span id="excluded-count-title">目前避開名單 (共 0 家)</span>
+        </div>
+        <div id="excluded-list"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const EMBEDDED_RESTAURANTS = [{"id": 1, "name": "藍家割包", "area": "公館商圈", "avg_price": 75, "categories": ["經典台味", "小吃"], "tags": ["銅板小吃", "老字號", "排隊名店"], "dietary": ["無牛"], "description": "台大知名排隊割包老店，滷肉可自訂肥瘦比例，搭配酸菜、花生粉與香菜十分經典。", "opening_hours": {"Mon": [], "Tue": [["11:00", "23:00"]], "Wed": [["11:00", "23:00"]], "Thu": [["11:00", "23:00"]], "Fri": [["11:00", "23:00"]], "Sat": [["11:00", "23:00"]], "Sun": [["11:00", "23:00"]]}, "map_url": "https://maps.google.com/?q=藍家割包+公館"}, {"id": 2, "name": "賢夫美食", "area": "水源市場", "avg_price": 90, "categories": ["水源市場", "點心"], "tags": ["紫米芋頭", "水源必吃", "甜點點心"], "dietary": ["素食友善", "無牛"], "description": "位於水源市場1樓，招牌為厚實 Q 彈的「紫米芋頭糕」，芋泥綿密不甜膩。", "opening_hours": {"Mon": [], "Tue": [["10:00", "18:00"]], "Wed": [["10:00", "18:00"]], "Thu": [["10:00", "18:00"]], "Fri": [["10:00", "18:00"]], "Sat": [["10:00", "18:00"]], "Sun": [["10:00", "14:00"]]}, "map_url": "https://maps.google.com/?q=賢夫美食+水源市場"}, {"id": 3, "name": "大山東餅舖", "area": "水源市場", "avg_price": 50, "categories": ["水源市場", "麵點"], "tags": ["銅板小吃", "排隊名店", "秒殺美食"], "dietary": ["無牛"], "description": "水源市場人氣手工烤包子，外皮酥脆、蔥肉餡多汁，常在中午前售完。", "opening_hours": {"Mon": [], "Tue": [["06:00", "13:00"]], "Wed": [["06:00", "13:00"]], "Thu": [["06:00", "13:00"]], "Fri": [["06:00", "13:00"]], "Sat": [["06:00", "13:00"]], "Sun": [["06:00", "13:00"]]}, "map_url": "https://maps.google.com/?q=大山東餅舖+水源市場"}, {"id": 4, "name": "龍潭豆花", "area": "公館商圈", "avg_price": 45, "categories": ["經典台味", "甜品"], "tags": ["銅板小吃", "古早味", "老字號"], "dietary": ["全素", "素食友善", "無牛"], "description": "帶有獨特焦香味的古早味豆花，搭配軟花生與碎冰，簡單卻數十年如一日。", "opening_hours": {"Mon": [], "Tue": [["11:30", "22:00"]], "Wed": [["11:30", "22:00"]], "Thu": [["11:30", "22:00"]], "Fri": [["11:30", "22:00"]], "Sat": [["11:30", "22:00"]], "Sun": [["11:30", "22:00"]]}, "map_url": "https://maps.google.com/?q=龍潭豆花+公館"}, {"id": 5, "name": "全素地瓜球", "area": "公館商圈", "avg_price": 50, "categories": ["經典台味", "小吃"], "tags": ["夜市小吃", "排隊名店", "純素首選"], "dietary": ["全素", "素食友善", "無牛"], "description": "公館夜市超人氣排隊小吃，外皮薄脆且大顆，全素可食。", "opening_hours": {"Mon": [["15:30", "22:30"]], "Tue": [["15:30", "22:30"]], "Wed": [], "Thu": [["15:30", "22:30"]], "Fri": [["15:30", "22:30"]], "Sat": [["15:30", "22:30"]], "Sun": [["15:30", "22:30"]]}, "map_url": "https://maps.google.com/?q=公館夜市+素食地瓜球"}, {"id": 6, "name": "池先生 kopitiam premium (公館店)", "area": "公館商圈", "avg_price": 220, "categories": ["異國特色", "南洋料理"], "tags": ["南洋風味", "正餐推薦", "聚餐約會"], "dietary": ["無牛"], "description": "提供道地馬來西亞椰漿飯、咖哩叻沙與炒粿條，風味濃郁正宗。", "opening_hours": {"Mon": [["11:30", "15:00"], ["17:00", "20:45"]], "Tue": [["11:30", "15:00"], ["17:00", "20:45"]], "Wed": [["11:30", "15:00"], ["17:00", "20:45"]], "Thu": [["11:30", "15:00"], ["17:00", "20:45"]], "Fri": [["11:30", "15:00"], ["17:00", "20:45"]], "Sat": [["11:30", "20:45"]], "Sun": [["11:30", "20:45"]]}, "map_url": "https://maps.google.com/?q=池先生+kopitiam+premium+公館店"}, {"id": 7, "name": "墨洋拉麵", "area": "公館商圈", "avg_price": 260, "categories": ["日式拉麵咖哩", "拉麵"], "tags": ["排隊名店", "干貝叉燒", "拉麵控必吃"], "dietary": ["海鮮"], "description": "以清爽甘甜的「極上貝貝拉麵」（帶干貝與叉燒）及濃郁的「泡系雞豚拉麵」聞名。", "opening_hours": {"Mon": [["11:30", "14:30"], ["17:00", "21:00"]], "Tue": [["11:30", "14:30"], ["17:00", "21:00"]], "Wed": [["11:30", "14:30"], ["17:00", "21:00"]], "Thu": [["11:30", "14:30"], ["17:00", "21:00"]], "Fri": [["11:30", "14:30"], ["17:00", "21:30"]], "Sat": [["11:30", "14:30"], ["17:00", "21:30"]], "Sun": [["11:30", "14:30"], ["17:00", "21:00"]]}, "map_url": "https://maps.google.com/?q=墨洋拉麵+公館"}, {"id": 8, "name": "築本屋 (公館店)", "area": "公館商圈", "avg_price": 180, "categories": ["日式拉麵咖哩", "日式定食"], "tags": ["白飯免費續", "高CP值", "學生最愛"], "dietary": ["無牛"], "description": "平價日式豬排與定食，內用享有白飯與生菜絲免費續加，學生聚餐首選。", "opening_hours": {"Mon": [["11:00", "14:30"], ["17:00", "21:00"]], "Tue": [["11:00", "14:30"], ["17:00", "21:00"]], "Wed": [["11:00", "14:30"], ["17:00", "21:00"]], "Thu": [["11:00", "14:30"], ["17:00", "21:00"]], "Fri": [["11:00", "14:30"], ["17:00", "21:00"]], "Sat": [["11:00", "14:30"], ["17:00", "21:00"]], "Sun": [["11:00", "14:30"], ["17:00", "21:00"]]}, "map_url": "https://maps.google.com/?q=築本屋+公館店"}, {"id": 9, "name": "小飯館兒", "area": "公館商圈", "avg_price": 180, "categories": ["異國特色", "韓式料理"], "tags": ["小菜無限續", "白飯吃到飽", "學生聚餐"], "dietary": [], "description": "高CP值的平價韓式料理，內用提供白飯、飲料與多種韓式小菜無限續用。", "opening_hours": {"Mon": [["11:00", "15:00"], ["16:30", "22:00"]], "Tue": [], "Wed": [["11:00", "15:00"], ["16:30", "22:00"]], "Thu": [["11:00", "15:00"], ["16:30", "22:00"]], "Fri": [["11:00", "15:00"], ["16:30", "22:00"]], "Sat": [["11:00", "22:30"]], "Sun": [["11:00", "22:30"]]}, "map_url": "https://maps.google.com/?q=小飯館兒+公館"}, {"id": 10, "name": "臺一牛奶大王", "area": "溫州街/新南", "avg_price": 90, "categories": ["早午餐咖啡甜點", "老字號冰品"], "tags": ["老字號", "必吃湯圓", "台大回憶"], "dietary": ["素食友善", "無牛"], "description": "開業超過60年的老字號冰品與湯圓店，是許多台大學生的共同回憶。", "opening_hours": {"Mon": [["11:00", "23:00"]], "Tue": [["11:00", "23:00"]], "Wed": [["11:00", "23:00"]], "Thu": [["11:00", "23:00"]], "Fri": [["11:00", "23:00"]], "Sat": [["11:00", "23:00"]], "Sun": [["11:00", "23:00"]]}, "map_url": "https://maps.google.com/?q=臺一牛奶大王"}, {"id": 11, "name": "Mr. 雪腐 (公館店)", "area": "公館商圈", "avg_price": 100, "categories": ["早午餐咖啡甜點", "雪花冰"], "tags": ["珍奶雪花冰", "夏日消暑", "甜點下午茶"], "dietary": ["素食友善", "無牛"], "description": "人氣雪花冰專賣，招牌「台18珍奶雪花冰」奶香茶香濃郁，非常受歡迎。", "opening_hours": {"Mon": [["12:30", "22:00"]], "Tue": [["12:30", "22:00"]], "Wed": [["12:30", "22:00"]], "Thu": [["12:30", "22:00"]], "Fri": [["12:30", "22:00"]], "Sat": [["12:30", "22:00"]], "Sun": [["12:30", "22:00"]]}, "map_url": "https://maps.google.com/?q=Mr.+雪腐+公館店"}, {"id": 12, "name": "Pica Pica Café 喜鵲咖啡", "area": "118巷", "avg_price": 160, "categories": ["早午餐咖啡甜點", "咖啡廳"], "tags": ["不限時", "肉桂捲名店", "讀書聚會"], "dietary": ["素食友善", "無牛"], "description": "隱身在台大後門巷弄的不限時咖啡廳，招牌為香氣濃郁的焦糖肉桂捲。", "opening_hours": {"Mon": [["13:00", "22:45"]], "Tue": [["13:00", "22:45"]], "Wed": [["13:00", "22:45"]], "Thu": [["13:00", "22:45"]], "Fri": [["13:00", "22:45"]], "Sat": [["13:00", "22:45"]], "Sun": [["13:00", "22:45"]]}, "map_url": "https://maps.google.com/?q=喜鵲咖啡+Pica+Pica+Cafe"}, {"id": 13, "name": "祥滿速食餐坊", "area": "水源市場", "avg_price": 130, "categories": ["水源市場", "熱炒海鮮"], "tags": ["現蒸鮮魚", "熱炒便當", "在地老店"], "dietary": ["海鮮"], "description": "主打現點現做的清蒸鮮魚、鮮魚火鍋與熱炒便當，食材非常新鮮澎湃。", "opening_hours": {"Mon": [], "Tue": [["11:00", "14:30"], ["17:00", "19:30"]], "Wed": [["11:00", "14:30"], ["17:00", "19:30"]], "Thu": [["11:00", "14:30"], ["17:00", "19:30"]], "Fri": [["11:00", "14:30"], ["17:00", "19:30"]], "Sat": [["11:00", "14:30"], ["17:00", "19:30"]], "Sun": [["11:00", "14:30"]]}, "map_url": "https://maps.google.com/?q=祥滿速食餐坊+水源市場"}, {"id": 14, "name": "米米村 韓式拌飯專門店", "area": "水源市場", "avg_price": 140, "categories": ["水源市場", "韓式料理"], "tags": ["高CP值", "爆量小菜", "豆腐煲"], "dietary": ["無牛"], "description": "原名樂樂韓食，主打高CP值的韓式拌飯與豆腐煲，內用可自選多樣爆量韓式小菜。", "opening_hours": {"Mon": [], "Tue": [["11:00", "14:00"], ["16:30", "19:30"]], "Wed": [["11:00", "14:00"], ["16:30", "19:30"]], "Thu": [["11:00", "14:00"], ["16:30", "19:30"]], "Fri": [["11:00", "14:00"], ["16:30", "19:30"]], "Sat": [["11:00", "14:00"], ["16:30", "19:30"]], "Sun": []}, "map_url": "https://maps.google.com/?q=米米村+韓式拌飯+水源市場"}, {"id": 15, "name": "龍記炒燴", "area": "水源市場", "avg_price": 120, "categories": ["水源市場", "炒飯炒麵"], "tags": ["鑊氣十足", "滑蛋牛肉", "排隊熱炒"], "dietary": [], "description": "公館超狂排隊熱炒，師傅鑊氣十足，滑蛋牛肉燴飯和乾炒牛河是必點招牌。", "opening_hours": {"Mon": [], "Tue": [["11:30", "15:00"], ["17:00", "20:00"]], "Wed": [["11:30", "15:00"], ["17:00", "20:00"]], "Thu": [["11:30", "15:00"], ["17:00", "20:00"]], "Fri": [["11:30", "15:00"], ["17:00", "20:00"]], "Sat": [["11:30", "15:00"], ["17:00", "20:00"]], "Sun": [["11:30", "15:00"], ["17:00", "20:00"]]}, "map_url": "https://maps.google.com/?q=龍記炒燴+水源市場"}, {"id": 16, "name": "水源食坊-不一樣炒飯", "area": "水源市場", "avg_price": 100, "categories": ["水源市場", "炒飯料理"], "tags": ["創意炒飯", "學生最愛", "飽足平價"], "dietary": ["無牛"], "description": "將傳統炒飯玩出新花樣，各種創意風味的炒飯深得台大學生喜愛。", "opening_hours": {"Mon": [], "Tue": [["11:00", "14:00"], ["16:30", "19:30"]], "Wed": [["11:00", "14:00"], ["16:30", "19:30"]], "Thu": [["11:00", "14:00"], ["16:30", "19:30"]], "Fri": [["11:00", "14:00"], ["16:30", "19:30"]], "Sat": [["11:00", "14:00"]], "Sun": []}, "map_url": "https://maps.google.com/?q=不一樣炒飯+水源市場"}, {"id": 17, "name": "清華軒", "area": "水源市場", "avg_price": 95, "categories": ["水源市場", "特色老攤"], "tags": ["炒麵飯", "媒體報導", "超大份量"], "dietary": ["無牛"], "description": "各大媒體報導過的特色老攤，將炒麵與炒飯混搭在同一鍋炒的「炒麵飯」極具飽足感。", "opening_hours": {"Mon": [], "Tue": [["11:30", "14:30"], ["16:30", "19:30"]], "Wed": [["11:30", "14:30"], ["16:30", "19:30"]], "Thu": [["11:30", "14:30"], ["16:30", "19:30"]], "Fri": [["11:30", "14:30"], ["16:30", "19:30"]], "Sat": [["11:30", "14:30"], ["16:30", "19:30"]], "Sun": []}, "map_url": "https://maps.google.com/?q=清華軒+水源市場"}, {"id": 18, "name": "雄記蔥抓餅", "area": "公館商圈", "avg_price": 55, "categories": ["經典台味", "排隊小吃"], "tags": ["米其林必比登", "排隊傳奇", "銅板美食"], "dietary": ["無牛", "素食友善"], "description": "曾獲米其林必比登推薦，外皮酥脆香氣足，搭配獨門醬汁是公館夜市的排隊傳奇。", "opening_hours": {"Mon": [["15:30", "23:00"]], "Tue": [["15:30", "23:00"]], "Wed": [["15:30", "23:00"]], "Thu": [["15:30", "23:00"]], "Fri": [["15:30", "23:00"]], "Sat": [["15:30", "23:00"]], "Sun": [["15:30", "23:00"]]}, "map_url": "https://maps.google.com/?q=雄記蔥抓餅+公館"}, {"id": 19, "name": "珍記豬血糕", "area": "公館商圈", "avg_price": 35, "categories": ["經典台味", "老字號小吃"], "tags": ["數十年老店", "軟糯彈牙", "銅板點心"], "dietary": ["無牛"], "description": "公館數十年經典老字號，豬血糕蒸得軟糯彈牙，裹滿花生粉與香菜非常過癮。", "opening_hours": {"Mon": [["14:30", "22:30"]], "Tue": [["14:30", "22:30"]], "Wed": [], "Thu": [["14:30", "22:30"]], "Fri": [["14:30", "22:30"]], "Sat": [["14:30", "22:30"]], "Sun": [["14:30", "22:30"]]}, "map_url": "https://maps.google.com/?q=珍記豬血糕+公館"}, {"id": 20, "name": "公館正興肉圓", "area": "公館商圈", "avg_price": 55, "categories": ["經典台味", "肉圓小吃"], "tags": ["彰化肉圓", "外皮Q彈", "台式下午茶"], "dietary": ["無牛"], "description": "汀州路上皮Q肉鮮的彰化風味肉圓，搭配一碗熱騰騰貢丸湯就是完美的台式點心。", "opening_hours": {"Mon": [["11:30", "21:00"]], "Tue": [["11:30", "21:00"]], "Wed": [["11:30", "21:00"]], "Thu": [["11:30", "21:00"]], "Fri": [["11:30", "21:00"]], "Sat": [["11:30", "21:00"]], "Sun": [["11:30", "21:00"]]}, "map_url": "https://maps.google.com/?q=公館正興肉圓"}, {"id": 21, "name": "晴光紅豆餅", "area": "公館商圈", "avg_price": 20, "categories": ["經典台味", "銅板點心"], "tags": ["爆漿內餡", "排隊甜點", "銅板價"], "dietary": ["素食友善", "無牛"], "description": "爆漿系銅板甜點，紅豆、奶油與蘿蔔絲內餡塞得極滿，外皮薄脆香酥。", "opening_hours": {"Mon": [["11:30", "22:00"]], "Tue": [["11:30", "22:00"]], "Wed": [["11:30", "22:00"]], "Thu": [["11:30", "22:00"]], "Fri": [["11:30", "22:00"]], "Sat": [["11:30", "22:00"]], "Sun": [["11:30", "22:00"]]}, "map_url": "https://maps.google.com/?q=晴光紅豆餅+公館"}, {"id": 22, "name": "金雞園 (公館店)", "area": "公館商圈", "avg_price": 130, "categories": ["經典台味", "江浙點心"], "tags": ["小籠湯包", "酥餅老店", "平價江浙"], "dietary": ["無牛"], "description": "平價版的江浙點心老店，小籠包、鮮肉酥餅與油豆腐細粉都很有水準。", "opening_hours": {"Mon": [["10:00", "21:30"]], "Tue": [["10:00", "21:30"]], "Wed": [], "Thu": [["10:00", "21:30"]], "Fri": [["10:00", "21:30"]], "Sat": [["10:00", "21:30"]], "Sun": [["10:00", "21:30"]]}, "map_url": "https://maps.google.com/?q=金雞園+公館店"}, {"id": 23, "name": "易牙居", "area": "公館商圈", "avg_price": 350, "categories": ["經典台味", "湘粵港點"], "tags": ["導生聚首選", "港式點心", "家庭聚餐"], "dietary": [], "description": "公館長青的湘粵料理與現蒸港點，是台大教授與學生辦理導生聚餐的經典首選。", "opening_hours": {"Mon": [["11:30", "14:00"], ["17:00", "21:00"]], "Tue": [["11:30", "14:00"], ["17:00", "21:00"]], "Wed": [["11:30", "14:00"], ["17:00", "21:00"]], "Thu": [["11:30", "14:00"], ["17:00", "21:00"]], "Fri": [["11:30", "14:00"], ["17:00", "21:00"]], "Sat": [["11:00", "14:30"], ["17:00", "21:30"]], "Sun": [["11:00", "14:30"], ["17:00", "21:30"]]}, "map_url": "https://maps.google.com/?q=易牙居+公館"}, {"id": 24, "name": "鳳城燒臘粵菜", "area": "公館商圈", "avg_price": 120, "categories": ["經典台味", "港式燒臘"], "tags": ["靈魂甜醬", "台大回憶", "飽足首選"], "dietary": ["無牛"], "description": "幾十年不變的台大人共同回憶，招牌三寶飯上淋了靈魂般的香甜燒臘醬汁。", "opening_hours": {"Mon": [["11:00", "20:30"]], "Tue": [["11:00", "20:30"]], "Wed": [["11:00", "20:30"]], "Thu": [["11:00", "20:30"]], "Fri": [["11:00", "20:30"]], "Sat": [["11:00", "20:30"]], "Sun": [["11:00", "20:30"]]}, "map_url": "https://maps.google.com/?q=鳳城燒臘粵菜+公館"}, {"id": 25, "name": "大吃鴨肉麵", "area": "公館商圈", "avg_price": 95, "categories": ["經典台味", "當歸鴨肉"], "tags": ["暖胃宵夜", "當歸香氣", "平價正餐"], "dietary": ["無牛"], "description": "主打平價香氣濃郁的當歸鴨湯與鴨肉乾麵，是溫暖在地人胃的宵夜選擇。", "opening_hours": {"Mon": [["17:00", "23:59"], ["00:00", "01:00"]], "Tue": [["17:00", "23:59"], ["00:00", "01:00"]], "Wed": [["17:00", "23:59"], ["00:00", "01:00"]], "Thu": [["17:00", "23:59"], ["00:00", "01:00"]], "Fri": [["17:00", "23:59"], ["00:00", "01:00"]], "Sat": [["17:00", "23:59"], ["00:00", "01:00"]], "Sun": []}, "map_url": "https://maps.google.com/?q=大吃鴨肉麵+公館"}, {"id": 26, "name": "塔庫先生", "area": "公館商圈", "avg_price": 120, "categories": ["經典台味", "平價丼飯"], "tags": ["大食量福音", "大份量咖哩", "學生食堂"], "dietary": ["無牛"], "description": "隱身巷弄的平價丼飯與台式咖哩，份量極大，深受大食量學生喜愛。", "opening_hours": {"Mon": [["11:30", "14:00"], ["17:00", "20:00"]], "Tue": [["11:30", "14:00"], ["17:00", "20:00"]], "Wed": [["11:30", "14:00"], ["17:00", "20:00"]], "Thu": [["11:30", "14:00"], ["17:00", "20:00"]], "Fri": [["11:30", "14:00"], ["17:00", "20:00"]], "Sat": [["11:30", "14:00"], ["17:00", "20:00"]], "Sun": []}, "map_url": "https://maps.google.com/?q=塔庫先生+公館"}, {"id": 27, "name": "汀洲路無名鹹粥", "area": "公館商圈", "avg_price": 80, "categories": ["經典台味", "深夜古早味"], "tags": ["現炸紅燒肉", "深夜限定", "古早味鹹粥"], "dietary": ["無牛"], "description": "深夜限定的古早味鹹粥，靈魂在於現炸的外酥內嫩紅燒肉與現炸雞捲。", "opening_hours": {"Mon": [], "Tue": [["06:00", "13:30"]], "Wed": [["06:00", "13:30"]], "Thu": [["06:00", "13:30"]], "Fri": [["06:00", "13:30"]], "Sat": [["06:00", "13:30"]], "Sun": [["06:00", "13:30"]]}, "map_url": "https://maps.google.com/?q=汀洲路無名鹹粥"}, {"id": 28, "name": "麵屋長樂", "area": "溫州街/新南", "avg_price": 240, "categories": ["日式拉麵咖哩", "本格拉麵"], "tags": ["文青玻璃窗", "鹽味醬油", "濃厚豚骨"], "dietary": ["無牛"], "description": "位於溫州街轉角，大片玻璃窗環境極佳，提供濃郁豚骨湯與清甜鹽味、醬油拉麵。", "opening_hours": {"Mon": [["11:30", "14:00"], ["17:30", "20:30"]], "Tue": [["11:30", "14:00"], ["17:30", "20:30"]], "Wed": [["11:30", "14:00"], ["17:30", "20:30"]], "Thu": [["11:30", "14:00"], ["17:30", "20:30"]], "Fri": [["11:30", "14:00"], ["17:30", "20:30"]], "Sat": [["11:30", "14:00"], ["17:30", "20:30"]], "Sun": [["11:30", "14:00"], ["17:30", "20:30"]]}, "map_url": "https://maps.google.com/?q=麵屋長樂+溫州街"}, {"id": 29, "name": "隱家拉麵 (公館店)", "area": "公館商圈", "avg_price": 270, "categories": ["日式拉麵咖哩", "人氣拉麵"], "tags": ["濃厚海老沾麵", "台北名牌", "排隊狂潮"], "dietary": ["海鮮"], "description": "台北知名拉麵品牌分店，其招牌的濃厚海老沾麵與豚骨拉麵常常大排長龍。", "opening_hours": {"Mon": [["11:30", "14:00"], ["16:30", "22:00"]], "Tue": [["11:30", "14:00"], ["16:30", "22:00"]], "Wed": [["11:30", "14:00"], ["16:30", "22:00"]], "Thu": [["11:30", "14:00"], ["16:30", "22:00"]], "Fri": [["11:30", "14:00"], ["16:30", "22:00"]], "Sat": [["11:30", "14:30"], ["16:30", "22:00"]], "Sun": [["11:30", "14:30"], ["16:30", "22:00"]]}, "map_url": "https://maps.google.com/?q=隱家拉麵+公館店"}, {"id": 30, "name": "山嵐拉麵 (公館店)", "area": "公館商圈", "avg_price": 260, "categories": ["日式拉麵咖哩", "本格拉麵"], "tags": ["北海道白湯", "背脂豚骨", "濃厚本格派"], "dietary": ["無牛"], "description": "來自北海道的本格派拉麵，以濃郁卻不膩口的白湯背脂豚骨風靡拉麵迷。", "opening_hours": {"Mon": [["11:30", "14:15"], ["17:15", "20:45"]], "Tue": [["11:30", "14:15"], ["17:15", "20:45"]], "Wed": [["11:30", "14:15"], ["17:15", "20:45"]], "Thu": [["11:30", "14:15"], ["17:15", "20:45"]], "Fri": [["11:30", "14:15"], ["17:15", "20:45"]], "Sat": [["11:30", "14:15"], ["17:15", "20:45"]], "Sun": [["11:30", "14:15"], ["17:15", "20:45"]]}, "map_url": "https://maps.google.com/?q=山嵐拉麵+公館店"}, {"id": 31, "name": "興吉拉麵", "area": "溫州街/新南", "avg_price": 190, "categories": ["日式拉麵咖哩", "平價拉麵"], "tags": ["厚實叉燒", "巷弄隱藏", "高CP值"], "dietary": ["無牛"], "description": "溫州街巷弄內主打高CP值的平價拉麵，叉燒厚實、湯頭濃厚。", "opening_hours": {"Mon": [["11:30", "14:00"], ["17:00", "20:30"]], "Tue": [["11:30", "14:00"], ["17:00", "20:30"]], "Wed": [["11:30", "14:00"], ["17:00", "20:30"]], "Thu": [["11:30", "14:00"], ["17:00", "20:30"]], "Fri": [["11:30", "14:00"], ["17:00", "20:30"]], "Sat": [["11:30", "14:00"], ["17:00", "20:30"]], "Sun": []}, "map_url": "https://maps.google.com/?q=興吉拉麵+溫州街"}, {"id": 32, "name": "三時午咖哩屋", "area": "水源市場", "avg_price": 115, "categories": ["日式拉麵咖哩", "平價咖哩"], "tags": ["百元日式", "酥脆炸豬排", "學生福音"], "dietary": ["無牛"], "description": "水源市場周邊的超平價日式豬排咖哩飯，百元出頭就能享受到酥脆豬排。", "opening_hours": {"Mon": [], "Tue": [["11:30", "14:00"], ["16:30", "20:00"]], "Wed": [["11:30", "14:00"], ["16:30", "20:00"]], "Thu": [["11:30", "14:00"], ["16:30", "20:00"]], "Fri": [["11:30", "14:00"], ["16:30", "20:00"]], "Sat": [["11:30", "14:00"], ["16:30", "20:00"]], "Sun": []}, "map_url": "https://maps.google.com/?q=三時午咖哩屋+水源市場"}, {"id": 33, "name": "希臘左巴 歐陸風味館", "area": "溫州街/新南", "avg_price": 380, "categories": ["異國特色", "地中海料理"], "tags": ["30年老店", "慢燉羊膝", "異國情調"], "dietary": ["素食友善"], "description": "經營近30年的地中海料理餐廳，慢燉羊膝、菠菜餃子與多國早午餐極具異國風情。", "opening_hours": {"Mon": [["11:30", "22:00"]], "Tue": [["11:30", "22:00"]], "Wed": [["11:30", "22:00"]], "Thu": [["11:30", "22:00"]], "Fri": [["11:30", "22:00"]], "Sat": [["11:30", "22:00"]], "Sun": [["11:30", "22:00"]]}, "map_url": "https://maps.google.com/?q=希臘左巴+台大店"}, {"id": 34, "name": "Este día 這一天異國廚房", "area": "公館商圈", "avg_price": 200, "categories": ["異國特色", "拉丁美洲料理"], "tags": ["古巴三明治", "烤豬肋排", "美洲特色"], "dietary": ["無牛"], "description": "主打料多實在的經典古巴三明治與拉丁美洲風味烤豬肋排小吃。", "opening_hours": {"Mon": [["11:30", "21:00"]], "Tue": [["11:30", "21:00"]], "Wed": [["11:30", "21:00"]], "Thu": [["11:30", "21:00"]], "Fri": [["11:30", "21:00"]], "Sat": [["11:30", "21:00"]], "Sun": [["11:30", "21:00"]]}, "map_url": "https://maps.google.com/?q=Este+dia+這一天異國廚房"}, {"id": 35, "name": "想聚 Mr.Jardeng", "area": "溫州街/新南", "avg_price": 350, "categories": ["異國特色", "義式精緻"], "tags": ["網美燉飯", "約會餐廳", "高顏值義麵"], "dietary": ["素食友善"], "description": "精緻高顏值的義大利麵與網美風燉飯，非常有層次感，適合同學聚會或約會。", "opening_hours": {"Mon": [["11:30", "15:00"], ["17:30", "21:00"]], "Tue": [["11:30", "15:00"], ["17:30", "21:00"]], "Wed": [["11:30", "15:00"], ["17:30", "21:00"]], "Thu": [["11:30", "15:00"], ["17:30", "21:00"]], "Fri": [["11:30", "15:00"], ["17:30", "21:00"]], "Sat": [["11:30", "21:30"]], "Sun": [["11:30", "21:30"]]}, "map_url": "https://maps.google.com/?q=想聚+Mr.Jardeng+溫州街"}, {"id": 36, "name": "人之初 膠原嫩骨麵", "area": "公館商圈", "avg_price": 160, "categories": ["異國特色", "特色麵食"], "tags": ["入口即化", "膠原嫩骨", "潮州滷味"], "dietary": ["無牛"], "description": "從潮州街遷至公館的名店，主打熬煮至入口即化的嫩骨麵與潮州滷味。", "opening_hours": {"Mon": [["11:30", "14:30"], ["17:00", "20:30"]], "Tue": [["11:30", "14:30"], ["17:00", "20:30"]], "Wed": [["11:30", "14:30"], ["17:00", "20:30"]], "Thu": [["11:30", "14:30"], ["17:00", "20:30"]], "Fri": [["11:30", "14:30"], ["17:00", "20:30"]], "Sat": [["11:30", "14:30"], ["17:00", "20:30"]], "Sun": [["11:30", "14:30"], ["17:00", "20:30"]]}, "map_url": "https://maps.google.com/?q=人之初+膠原嫩骨麵+公館"}, {"id": 37, "name": "韓天閣", "area": "公館商圈", "avg_price": 230, "categories": ["異國特色", "韓式料理"], "tags": ["小菜無限續", "平價烤肉", "部隊鍋飽足"], "dietary": [], "description": "公館平價韓式料理老字號，韓式烤肉、部隊鍋份量充足，且多種韓式小菜無限續加。", "opening_hours": {"Mon": [["11:30", "14:30"], ["17:00", "21:30"]], "Tue": [["11:30", "14:30"], ["17:00", "21:30"]], "Wed": [["11:30", "14:30"], ["17:00", "21:30"]], "Thu": [["11:30", "14:30"], ["17:00", "21:30"]], "Fri": [["11:30", "14:30"], ["17:00", "21:30"]], "Sat": [["11:30", "21:30"]], "Sun": [["11:30", "21:30"]]}, "map_url": "https://maps.google.com/?q=韓天閣+公館"}, {"id": 38, "name": "泰國小館", "area": "公館商圈", "avg_price": 220, "categories": ["異國特色", "泰式料理"], "tags": ["數十年先牌", "道地街頭", "重酸重辣"], "dietary": [], "description": "幾十年歷史的泰式料理先牌，口味偏向重辣、重酸的道地街頭風味。", "opening_hours": {"Mon": [["11:30", "14:30"], ["17:00", "21:00"]], "Tue": [], "Wed": [["11:30", "14:30"], ["17:00", "21:00"]], "Thu": [["11:30", "14:30"], ["17:00", "21:00"]], "Fri": [["11:30", "14:30"], ["17:00", "21:00"]], "Sat": [["11:30", "21:30"]], "Sun": [["11:30", "21:30"]]}, "map_url": "https://maps.google.com/?q=泰國小館+公館"}, {"id": 39, "name": "塔哩巴西藏料理", "area": "溫州街/新南", "avg_price": 260, "categories": ["異國特色", "西藏印度"], "tags": ["西藏饃饃", "現烤烤餅", "獨特香料"], "dietary": ["素食友善"], "description": "在台北少見的西藏與印度風味餐廳，烤餅、饃饃（西藏蒸餃）與濃郁咖哩非常獨特。", "opening_hours": {"Mon": [["11:30", "14:30"], ["17:30", "21:30"]], "Tue": [["11:30", "14:30"], ["17:30", "21:30"]], "Wed": [["11:30", "14:30"], ["17:30", "21:30"]], "Thu": [["11:30", "14:30"], ["17:30", "21:30"]], "Fri": [["11:30", "14:30"], ["17:30", "21:30"]], "Sat": [["11:30", "21:30"]], "Sun": [["11:30", "21:30"]]}, "map_url": "https://maps.google.com/?q=塔哩巴西藏料理"}, {"id": 40, "name": "狠蝦", "area": "公館商圈", "avg_price": 750, "categories": ["火鍋燒烤聚餐", "海鮮吃到飽"], "tags": ["活蝦吃到飽", "痛風天堂", "狂歡聚會"], "dietary": ["海鮮", "無牛"], "description": "全台少見的「活蝦與各式蝦料理」吃到飽餐廳，是海鮮控的痛風天堂。", "opening_hours": {"Mon": [["17:00", "23:00"]], "Tue": [["17:00", "23:00"]], "Wed": [["17:00", "23:00"]], "Thu": [["17:00", "23:00"]], "Fri": [["17:00", "23:30"]], "Sat": [["11:30", "15:00"], ["17:00", "23:30"]], "Sun": [["11:30", "15:00"], ["17:00", "23:00"]]}, "map_url": "https://maps.google.com/?q=狠蝦+公館"}, {"id": 41, "name": "銀座越南美食", "area": "公館商圈", "avg_price": 140, "categories": ["異國特色", "越式料理"], "tags": ["清爽河粉", "生春捲", "平價正餐"], "dietary": ["無牛"], "description": "公館代表性的平價越式料理，生春捲與鮮牛肉河粉清爽開胃。", "opening_hours": {"Mon": [["11:00", "14:00"], ["17:00", "21:00"]], "Tue": [["11:00", "14:00"], ["17:00", "21:00"]], "Wed": [], "Thu": [["11:00", "14:00"], ["17:00", "21:00"]], "Fri": [["11:00", "14:00"], ["17:00", "21:00"]], "Sat": [["11:00", "14:30"], ["17:00", "21:00"]], "Sun": [["11:00", "14:30"], ["17:00", "21:00"]]}, "map_url": "https://maps.google.com/?q=銀座越南美食+公館"}, {"id": 42, "name": "百合麵包園 (公館店)", "area": "公館商圈", "avg_price": 80, "categories": ["經典台味", "名產伴手禮"], "tags": ["起酥蛋糕", "全台聞名", "老字號點心"], "dietary": ["素食友善", "無牛"], "description": "雖然是麵包店，但其招牌「起酥蛋糕」外皮鹹香酥脆、蛋糕體綿密，全台聞名。", "opening_hours": {"Mon": [["07:30", "22:00"]], "Tue": [["07:30", "22:00"]], "Wed": [["07:30", "22:00"]], "Thu": [["07:30", "22:00"]], "Fri": [["07:30", "22:00"]], "Sat": [["07:30", "22:00"]], "Sun": [["07:30", "22:00"]]}, "map_url": "https://maps.google.com/?q=百合麵包園+公館"}, {"id": 43, "name": "新馬辣經典麻辣鍋 (公館店)", "area": "公館商圈", "avg_price": 850, "categories": ["火鍋燒烤聚餐", "麻辣鍋吃到飽"], "tags": ["和牛吃到飽", "天使紅蝦", "大聚餐首選"], "dietary": ["海鮮"], "description": "馬辣集團升級版，主打頂級和牛、天使紅蝦與各種精緻哈根達斯冰淇淋吃到飽。", "opening_hours": {"Mon": [["11:30", "23:59"], ["00:00", "02:00"]], "Tue": [["11:30", "23:59"], ["00:00", "02:00"]], "Wed": [["11:30", "23:59"], ["00:00", "02:00"]], "Thu": [["11:30", "23:59"], ["00:00", "02:00"]], "Fri": [["11:30", "23:59"], ["00:00", "02:00"]], "Sat": [["11:30", "23:59"], ["00:00", "02:00"]], "Sun": [["11:30", "23:59"], ["00:00", "02:00"]]}, "map_url": "https://maps.google.com/?q=新馬辣經典麻辣鍋+公館店"}, {"id": 44, "name": "狗一下居酒食堂 (公館店)", "area": "公館商圈", "avg_price": 600, "categories": ["火鍋燒烤聚餐", "日式居酒屋"], "tags": ["創意壽司", "吃到飽方案", "小酌聚餐"], "dietary": ["海鮮"], "description": "結合日式居酒屋熱炒與創意壽司，並提供高CP值的日式料理吃到飽方案。", "opening_hours": {"Mon": [["11:30", "14:30"], ["17:00", "23:59"], ["00:00", "23:59"]], "Tue": [["11:30", "14:30"], ["17:00", "23:59"], ["00:00", "23:59"]], "Wed": [["11:30", "14:30"], ["17:00", "23:59"], ["00:00", "23:59"]], "Thu": [["11:30", "14:30"], ["17:00", "23:59"], ["00:00", "23:59"]], "Fri": [["11:30", "14:30"], ["17:00", "23:59"], ["00:00", "23:59"]], "Sat": [["11:30", "14:30"], ["17:00", "23:59"], ["00:00", "23:59"]], "Sun": [["11:30", "14:30"], ["17:00", "23:59"], ["00:00", "23:59"]]}, "map_url": "https://maps.google.com/?q=狗一下居酒食堂+公館店"}, {"id": 45, "name": "石二鍋 (台北捷運公館店)", "area": "公館商圈", "avg_price": 260, "categories": ["火鍋燒烤聚餐", "個人小火鍋"], "tags": ["王品集團", "高CP值", "檸檬冬瓜冰沙"], "dietary": ["無牛"], "description": "王品旗下超人氣平價個人火鍋，無論是石頭鍋還是勁香辣姐鍋都是排隊常客。", "opening_hours": {"Mon": [["11:30", "22:30"]], "Tue": [["11:30", "22:30"]], "Wed": [["11:30", "22:30"]], "Thu": [["11:30", "22:30"]], "Fri": [["11:30", "22:30"]], "Sat": [["11:00", "23:00"]], "Sun": [["11:00", "23:00"]]}, "map_url": "https://maps.google.com/?q=石二鍋+公館店"}, {"id": 46, "name": "燒肉眾精緻炭火燒肉 (台北公館店)", "area": "公館商圈", "avg_price": 650, "categories": ["火鍋燒烤聚餐", "炭火燒肉"], "tags": ["燒肉吃到飽", "學生聚會", "大口吃肉"], "dietary": [], "description": "學生聚餐最愛的平價炭火燒肉吃到飽，肉品與海鮮選擇豐富，性價比極高。", "opening_hours": {"Mon": [["17:00", "23:00"]], "Tue": [["17:00", "23:00"]], "Wed": [["17:00", "23:00"]], "Thu": [["17:00", "23:00"]], "Fri": [["17:00", "23:00"]], "Sat": [["12:00", "23:00"]], "Sun": [["12:00", "23:00"]]}, "map_url": "https://maps.google.com/?q=燒肉眾+公館店"}, {"id": 47, "name": "瓦城泰國料理 (公館店)", "area": "公館商圈", "avg_price": 550, "categories": ["火鍋燒烤聚餐", "泰式合菜"], "tags": ["月亮蝦餅", "家庭聚餐", "穩定品質"], "dietary": ["海鮮"], "description": "經典不敗的連鎖泰式餐廳，月亮蝦餅與綠咖哩雞品質穩定，適合朋友或家庭聚餐。", "opening_hours": {"Mon": [["11:30", "14:30"], ["17:30", "21:30"]], "Tue": [["11:30", "14:30"], ["17:30", "21:30"]], "Wed": [["11:30", "14:30"], ["17:30", "21:30"]], "Thu": [["11:30", "14:30"], ["17:30", "21:30"]], "Fri": [["11:30", "14:30"], ["17:30", "22:00"]], "Sat": [["11:30", "15:00"], ["17:00", "22:00"]], "Sun": [["11:30", "15:00"], ["17:00", "21:30"]]}, "map_url": "https://maps.google.com/?q=瓦城+公館店"}, {"id": 48, "name": "光一肆號", "area": "溫州街/新南", "avg_price": 320, "categories": ["早午餐咖啡甜點", "早午餐咖啡"], "tags": ["日式老宿舍", "白玻璃屋", "網美早午餐"], "dietary": ["素食友善"], "description": "將1937年日式老宿舍改建而成的全白玻璃屋網美早午餐，採光極佳、環境舒適。", "opening_hours": {"Mon": [["10:00", "18:00"]], "Tue": [["10:00", "18:00"]], "Wed": [["10:00", "18:00"]], "Thu": [["10:00", "18:00"]], "Fri": [["10:00", "18:00"]], "Sat": [["09:00", "19:00"]], "Sun": [["09:00", "19:00"]]}, "map_url": "https://maps.google.com/?q=光一肆號"}, {"id": 49, "name": "COFFEE RED", "area": "公館商圈", "avg_price": 170, "categories": ["早午餐咖啡甜點", "精品咖啡"], "tags": ["不限時", "寵物友善", "法棍三明治"], "dietary": ["素食友善", "無牛"], "description": "清爽工業風的不限時、寵物友善精品咖啡廳，手工法棍三明治與義式咖啡水準很高。", "opening_hours": {"Mon": [["11:00", "19:00"]], "Tue": [["11:00", "19:00"]], "Wed": [["11:00", "19:00"]], "Thu": [["11:00", "19:00"]], "Fri": [["11:00", "19:00"]], "Sat": [["11:00", "19:00"]], "Sun": [["11:00", "19:00"]]}, "map_url": "https://maps.google.com/?q=COFFEE+RED+公館"}, {"id": 50, "name": "Rebirth Cafe", "area": "溫州街/新南", "avg_price": 220, "categories": ["早午餐咖啡甜點", "深夜咖啡館"], "tags": ["深夜老屋", "大份量鹹食", "溫州街傳奇"], "dietary": ["素食友善"], "description": "溫州街經典的深夜老屋咖啡廳，黑板上每天都有老闆親手研發的特色大份量鹹食。", "opening_hours": {"Mon": [["14:00", "23:59"], ["00:00", "23:59"]], "Tue": [["14:00", "23:59"], ["00:00", "23:59"]], "Wed": [["14:00", "23:59"], ["00:00", "23:59"]], "Thu": [["14:00", "23:59"], ["00:00", "23:59"]], "Fri": [["14:00", "23:59"], ["00:00", "02:00"]], "Sat": [["14:00", "23:59"], ["00:00", "02:00"]], "Sun": [["14:00", "23:59"], ["00:00", "23:59"]]}, "map_url": "https://maps.google.com/?q=Rebirth+Cafe+溫州街"}, {"id": 51, "name": "也好珈琲營業所", "area": "溫州街/新南", "avg_price": 200, "categories": ["早午餐咖啡甜點", "手沖咖啡甜點"], "tags": ["XO手工拉麵", "質感老宅", "精緻甜點"], "dietary": ["素食友善"], "description": "承接自原羊毛與花溫州店舊址，除了好咖啡與精緻甜點，店內的「XO手工拉麵」更是隱藏版美食。", "opening_hours": {"Mon": [["12:00", "22:00"]], "Tue": [["12:00", "22:00"]], "Wed": [["12:00", "22:00"]], "Thu": [["12:00", "22:00"]], "Fri": [["12:00", "22:00"]], "Sat": [["12:00", "22:00"]], "Sun": [["12:00", "22:00"]]}, "map_url": "https://maps.google.com/?q=也好珈琲營業所"}, {"id": 52, "name": "荒漠甘泉音樂音響餐廳", "area": "公館商圈", "avg_price": 500, "categories": ["早午餐咖啡甜點", "音樂排餐"], "tags": ["百萬音響", "古典歐風", "現場演奏"], "dietary": [], "description": "充滿歐式古典風情的音樂餐廳，店內擁有頂級百萬音響，主打精緻西式排餐與現場音樂演奏。", "opening_hours": {"Mon": [["11:30", "21:30"]], "Tue": [["11:30", "21:30"]], "Wed": [["11:30", "21:30"]], "Thu": [["11:30", "21:30"]], "Fri": [["11:30", "21:30"]], "Sat": [["11:30", "21:30"]], "Sun": [["11:30", "21:30"]]}, "map_url": "https://maps.google.com/?q=荒漠甘泉音樂音響餐廳"}];
+    let RESTAURANTS = EMBEDDED_RESTAURANTS;
+    let selectedCategory = 'all';
+
+    async function initData() {
+      try {
+        const res = await fetch('data/restaurants.json');
+        if (res.ok) {
+          RESTAURANTS = await res.json();
+          return;
+        }
+      } catch (e) {}
+      RESTAURANTS = EMBEDDED_RESTAURANTS;
+    }
+
+    let currentMode = 'quick';
+    let currentRestaurant = null;
+    let sessionRejectedIds = new Set(); // 本次換一家排除
+    let overrideUnexcludedIds = new Set(); // 手動解除近3天吃過的排除
+
+    // ==========================================
+    // 核心持久化模組：LocalStorage 儲存避開規則與歷史
+    // ==========================================
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem('ntu_food_history') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory(history) {
+      localStorage.setItem('ntu_food_history', JSON.stringify(history));
+    }
+
+    function getAvoidRules() {
+      try {
+        return JSON.parse(localStorage.getItem('ntu_food_avoid_rules') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveAvoidRules(rules) {
+      localStorage.setItem('ntu_food_avoid_rules', JSON.stringify(rules));
+    }
+
+    // 取得近 3 天吃過的店家 ID (預設用餐冷卻)
+    function getRecentEatenIds(days = 3) {
+      const history = getHistory();
+      const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+      const recent = new Set();
+      history.forEach(item => {
+        if (new Date(item.timestamp) >= cutoff) {
+          if (!overrideUnexcludedIds.has(item.restaurant_id)) {
+            recent.add(item.restaurant_id);
+          }
+        }
+      });
+      return recent;
+    }
+
+    // 核心運算：匯總所有生效中的避開項目字典 { id: { type, note, expireStr, statusText } }
+    function getEffectiveAvoidedDict() {
+      const dict = {};
+      const now = new Date();
+
+      // 1. 本次換一家排除 (Session)
+      sessionRejectedIds.forEach(id => {
+        dict[id] = {
+          type: "session",
+          statusText: "🔄 本次換一家暫避",
+          note: "重啟或重新推薦時復原",
+          badgeClass: "badge-session"
+        };
+      });
+
+      // 2. 自訂避開規則 (永久、時限、自訂日期)
+      const rules = getAvoidRules();
+      const validRules = [];
+
+      rules.forEach(rule => {
+        if (rule.type === 'permanent') {
+          dict[rule.restaurant_id] = {
+            type: "permanent",
+            statusText: "♾️ 永久避開",
+            note: rule.note || "設定永久不推薦",
+            badgeClass: "badge-perm"
+          };
+          validRules.push(rule);
+        } else if (rule.type === 'timed') {
+          const exp = new Date(rule.expire_at);
+          if (exp > now) {
+            const diffHours = Math.ceil((exp - now) / (1000 * 60 * 60));
+            let remainText = diffHours > 24 ? `剩餘 ${Math.ceil(diffHours / 24)} 天解鎖` : `剩餘 ${diffHours} 小時解鎖`;
+            dict[rule.restaurant_id] = {
+              type: "timed",
+              statusText: `⏱️ 倒數避開中 (${remainText})`,
+              note: `${rule.note || ''} (解鎖時間: ${exp.getMonth()+1}/${exp.getDate()} ${String(exp.getHours()).padStart(2,'0')}:${String(exp.getMinutes()).padStart(2,'0')})`,
+              badgeClass: "badge-timed"
+            };
+            validRules.push(rule);
+          }
+          // 過期則不加入 dict，達到自動解除效果！
+        }
+      });
+
+      // 3. 用餐紀錄近 3 天自動冷卻
+      const recent = getRecentEatenIds(3);
+      recent.forEach(id => {
+        if (!dict[id]) {
+          dict[id] = {
+            type: "history",
+            statusText: "📅 近 3 天曾用餐",
+            note: "系統自動冷卻避免連吃同家",
+            badgeClass: "badge-timed"
+          };
+        }
+      });
+
+      return dict;
+    }
+
+    // 計算指定星期與時段
+    function getTargetTiming() {
+      let targetDate = new Date();
+      let dayAbbr = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][targetDate.getDay()];
+      let curH = String(targetDate.getHours()).padStart(2, '0');
+      let curM = String(targetDate.getMinutes()).padStart(2, '0');
+      let timeStr = `${curH}:${curM}`;
+
+      if (document.getElementById('sel-time-type').value === 'custom') {
+        const selDayVal = document.getElementById('sel-day').value;
+        if (selDayVal !== 'auto') {
+          dayAbbr = selDayVal;
+        }
+        const tVal = document.getElementById('inp-time').value;
+        if (tVal) {
+          timeStr = tVal;
+        }
+      }
+
+      const dayNames = { "Mon":"週一", "Tue":"週二", "Wed":"週三", "Thu":"週四", "Fri":"週五", "Sat":"週六", "Sun":"週日" };
+      return { dayAbbr, timeStr, dayDisplay: dayNames[dayAbbr] || dayAbbr };
+    }
+
+    function isOpen(restaurant, timing) {
+      const spans = (restaurant.opening_hours && restaurant.opening_hours[timing.dayAbbr]) || [];
+      if (spans.length === 0) return false;
+
+      for (let span of spans) {
+        if (span[0] <= timing.timeStr && timing.timeStr <= span[1]) return true;
+      }
+      return false;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-recommend').style.display = 'none';
+      document.getElementById('tab-all').style.display = 'none';
+      document.getElementById('tab-history').style.display = 'none';
+      document.getElementById('tab-excluded').style.display = 'none';
+
+      if (tab === 'recommend') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('tab-recommend').style.display = 'block';
+        updateTagPreview();
+      } else if (tab === 'all') {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('tab-all').style.display = 'block';
+        renderAllList(RESTAURANTS);
+      } else if (tab === 'history') {
+        document.querySelectorAll('.tab-btn')[2].classList.add('active');
+        document.getElementById('tab-history').style.display = 'block';
+        loadHistoryStats();
+      } else {
+        document.querySelectorAll('.tab-btn')[3].classList.add('active');
+        document.getElementById('tab-excluded').style.display = 'block';
+        renderExcludedList();
+      }
+    }
+
+    function selectCategoryTag(cat, el) {
+      selectedCategory = cat;
+      document.querySelectorAll('.tag-filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      updateTagPreview();
+    }
+
+    function onTimingOrFilterChange() {
+      updateTagPreview();
+      if (currentRestaurant && document.getElementById('result-card').style.display !== 'none') {
+        const timing = getTargetTiming();
+        const area = document.getElementById('sel-area').value;
+        const budget = parseInt(document.getElementById('sel-budget').value) || 0;
+        renderResult(currentRestaurant, timing, area, budget);
+      }
+    }
+
+    function updateTagPreview() {
+      const timing = getTargetTiming();
+      const container = document.getElementById('preview-mini-cards');
+      container.innerHTML = '';
+      const avoidDict = getEffectiveAvoidedDict();
+
+      let list = RESTAURANTS.filter(r => {
+        if (selectedCategory !== 'all') {
+          if (!r.categories || !r.categories.includes(selectedCategory)) return false;
+        }
+        if (currentMode === 'custom') {
+          const area = document.getElementById('sel-area').value;
+          const budget = parseInt(document.getElementById('sel-budget').value) || 0;
+          if (area !== '不限' && r.area !== area) return false;
+          if (budget > 0 && r.avg_price > budget) return false;
+        }
+        if (document.getElementById('chk-no-beef').checked && !r.dietary.includes('無牛')) return false;
+        if (document.getElementById('chk-veg').checked && !r.dietary.includes('素食友善') && !r.dietary.includes('全素')) return false;
+        return true;
+      });
+
+      const catTitleMap = {
+        'all': '全部餐廳',
+        '水源市場': '🛒 水源市場正餐',
+        '經典台味': '🥢 經典台味小吃',
+        '日式拉麵咖哩': '🍜 日式拉麵與咖哩',
+        '異國特色': '🌍 異國特色料理',
+        '火鍋燒烤聚餐': '🥩 火鍋燒烤聚餐',
+        '早午餐咖啡甜點': '☕ 咖啡甜點早午餐'
+      };
+
+      document.getElementById('preview-tag-title').textContent = `📌 【${catTitleMap[selectedCategory] || selectedCategory}】對應店家（共 ${list.length} 家 • ${timing.dayDisplay} ${timing.timeStr}）`;
+
+      if (list.length === 0) {
+        container.innerHTML = '<div style="grid-column: 1/-1; padding: 15px; text-align: center; color: #64748B;">該條件下目前無相符餐廳，可嘗試放寬篩選。</div>';
+        return;
+      }
+
+      list.forEach(r => {
+        const opened = isOpen(r, timing);
+        const avoidInfo = avoidDict[r.id];
+
+        const card = document.createElement('div');
+        card.className = 'mini-card';
+        if (avoidInfo) {
+          card.style.opacity = '0.55';
+          card.style.borderStyle = 'dashed';
+        }
+
+        card.onclick = () => {
+          const area = document.getElementById('sel-area').value;
+          const budget = parseInt(document.getElementById('sel-budget').value) || 0;
+          renderResult(r, timing, area, budget);
+        };
+        card.innerHTML = `
+          <div class="mini-card-title">
+            <span>${r.name} ${avoidInfo ? `<span style="font-size:0.7rem; color:#EF4444;">(${avoidInfo.statusText.split(' ')[0]})</span>` : ''}</span>
+            <span style="font-size:0.75rem; padding:2px 6px; border-radius:10px; font-weight:700; ${opened ? 'background:#DCFCE7; color:#166534;' : 'background:#FEE2E2; color:#991B1B;'}">
+              ${opened ? '● 營業中' : '○ 休息中'}
+            </span>
+          </div>
+          <div style="font-size:0.75rem; color:#8B1E1E; font-weight:600; margin-top:2px;">
+            $${r.avg_price} • 📍${r.area}
+          </div>
+          <div class="mini-card-desc">${r.description || ''}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('mode-quick').classList.toggle('active', mode === 'quick');
+      document.getElementById('mode-custom').classList.toggle('active', mode === 'custom');
+      document.getElementById('custom-filters').style.display = mode === 'custom' ? 'block' : 'none';
+      onTimingOrFilterChange();
+    }
+
+    function toggleCustomTime() {
+      const type = document.getElementById('sel-time-type').value;
+      document.getElementById('group-custom-time-wrap').style.display = type === 'custom' ? 'grid' : 'none';
+      onTimingOrFilterChange();
+    }
+
+    function startRecommend() {
+      sessionRejectedIds.clear();
+      executeRecommend();
+    }
+
+    function executeRecommend() {
+      document.getElementById('fallback-msg').style.display = 'none';
+      const avoidDict = getEffectiveAvoidedDict();
+      const timing = getTargetTiming();
+
+      const area = document.getElementById('sel-area').value;
+      const budget = parseInt(document.getElementById('sel-budget').value) || 0;
+      const noBeef = document.getElementById('chk-no-beef').checked;
+      const veg = document.getElementById('chk-veg').checked;
+
+      let candidates = [];
+      let rejectedStats = { closed: 0, budget: 0, area: 0, avoided: 0, cat: 0 };
+
+      for (let r of RESTAURANTS) {
+        if (avoidDict[r.id]) { rejectedStats.avoided++; continue; }
+        if (!isOpen(r, timing)) { rejectedStats.closed++; continue; }
+
+        if (selectedCategory !== 'all') {
+          const inCat = (r.categories && r.categories.includes(selectedCategory));
+          if (!inCat) { rejectedStats.cat++; continue; }
+        }
+
+        if (noBeef && !r.dietary.includes("無牛")) continue;
+        if (veg && !r.dietary.includes("素食友善") && !r.dietary.includes("全素")) continue;
+
+        if (currentMode === 'custom') {
+          if (area !== '不限' && r.area !== area) { rejectedStats.area++; continue; }
+          if (budget > 0 && r.avg_price > budget) { rejectedStats.budget++; continue; }
+        }
+
+        candidates.push(r);
+      }
+
+      if (candidates.length === 0) {
+        document.getElementById('result-card').style.display = 'none';
+        let tips = [];
+        if (rejectedStats.closed > 0) tips.push(`有 ${rejectedStats.closed} 家在【${timing.dayDisplay} ${timing.timeStr}】未營業，可微調時間或星期`);
+        if (rejectedStats.budget > 0) tips.push(`有 ${rejectedStats.budget} 家超過預算，可適度調高預算`);
+        if (rejectedStats.area > 0 && area !== '不限') tips.push(`在「${area}」無符合店家，建議改選不限區域`);
+        if (rejectedStats.avoided > 0) tips.push(`有 ${rejectedStats.avoided} 家在避開名單中 (可至「避開名單管理」查看或解除)`);
+        if (rejectedStats.cat > 0) tips.push(`目前的【情境標籤】條件較嚴，可改選「全部」`);
+
+        const alertBox = document.getElementById('fallback-msg');
+        alertBox.innerHTML = '⚠️ <strong>找不到符合條件的餐廳！建議調整：</strong><br>• ' + (tips.length ? tips.join('<br>• ') : '嘗試放寬篩選條件');
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      renderResult(chosen, timing, area, budget);
+    }
+
+    function renderResult(item, timing, area, budget) {
+      if (!timing) timing = getTargetTiming();
+      currentRestaurant = item;
+      document.getElementById('res-name').textContent = item.name;
+      document.getElementById('res-area').textContent = item.area;
+      document.getElementById('res-price').textContent = item.avg_price;
+      document.getElementById('res-desc').textContent = item.description || "公館與台大人氣名店。";
+
+      const spans = (item.opening_hours && item.opening_hours[timing.dayAbbr]) || [];
+      const spansTxt = spans.map(s => s[0] + "~" + s[1]).join(", ") || "該日全天公休";
+      document.getElementById('res-hours').textContent = `${timing.dayDisplay} ${spansTxt}`;
+
+      const opened = isOpen(item, timing);
+      const badge = document.getElementById('res-status-badge');
+      const banner = document.getElementById('res-reason-banner');
+      const btnAccept = document.getElementById('btn-card-accept');
+
+      badge.textContent = opened ? "營業中" : "休息中";
+      badge.style.background = opened ? "#DCFCE7" : "#FEE2E2";
+      badge.style.color = opened ? "#166534" : "#991B1B";
+
+      let reasons = [];
+      if (opened) {
+        banner.style.background = "#EFF6FF";
+        banner.style.borderLeftColor = "var(--accent-blue)";
+        banner.style.color = "#1E40AF";
+        btnAccept.style.opacity = "1";
+        btnAccept.disabled = false;
+
+        if (currentMode === 'quick') {
+          reasons.push("台大與公館同學激推人氣必吃名單");
+        } else {
+          if (area && area !== '不限') reasons.push(`位於您指定的【${item.area}】`);
+          if (budget > 0) reasons.push(`均價 $${item.avg_price} 符合您的預算需求`);
+        }
+        reasons.push(`在【${timing.dayDisplay} ${timing.timeStr}】確認正常營業中，且非避開狀態`);
+      } else {
+        banner.style.background = "#FEF2F2";
+        banner.style.borderLeftColor = "var(--accent-red)";
+        banner.style.color = "#991B1B";
+        reasons.push(`⚠️ 注意：該店在您指定的【${timing.dayDisplay} ${timing.timeStr}】目前休息中（營業時段：${spansTxt}），建議點選「換一家」或更換用餐時段！`);
+      }
+
+      document.getElementById('res-reason').textContent = reasons.join("；");
+      document.getElementById('res-map').href = item.map_url;
+
+      const tagsEl = document.getElementById('res-tags');
+      tagsEl.innerHTML = '';
+      
+      (item.categories || []).forEach(c => {
+        const sp = document.createElement('span');
+        sp.className = 'tag tag-category';
+        sp.textContent = c;
+        tagsEl.appendChild(sp);
+      });
+
+      (item.tags || []).forEach(t => {
+        const sp = document.createElement('span');
+        sp.className = 'tag';
+        sp.textContent = '#' + t;
+        tagsEl.appendChild(sp);
+      });
+
+      document.getElementById('result-card').style.display = 'block';
+    }
+
+    function rejectAndNext() {
+      if (!currentRestaurant) return;
+      sessionRejectedIds.add(currentRestaurant.id);
+      executeRecommend();
+      updateTagPreview();
+    }
+
+    // 快捷避開：在大卡片上一鍵永久避開或避開 7 天！
+    function quickAvoidCurrent(type) {
+      if (!currentRestaurant) return;
+      const now = new Date();
+      const rules = getAvoidRules().filter(r => r.restaurant_id !== currentRestaurant.id);
+
+      if (type === 'permanent') {
+        rules.push({
+          restaurant_id: currentRestaurant.id,
+          name: currentRestaurant.name,
+          type: "permanent",
+          expire_at: null,
+          note: "大卡片快捷設定永久避開",
+          created_at: now.toISOString()
+        });
+        alert(`♾️ 已將【${currentRestaurant.name}】加入永久避開名單！系統今後將不再推薦它。`);
+      } else if (type === 'days_7') {
+        const expire = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+        rules.push({
+          restaurant_id: currentRestaurant.id,
+          name: currentRestaurant.name,
+          type: "timed",
+          expire_at: expire.toISOString(),
+          note: "大卡片快捷避開 7 天",
+          created_at: now.toISOString()
+        });
+        alert(`⏱️ 已將【${currentRestaurant.name}】設定避開 7 天！七天後將自動解凍。`);
+      }
+
+      saveAvoidRules(rules);
+      executeRecommend();
+      updateTagPreview();
+    }
+
+    function acceptCurrent() {
+      if (!currentRestaurant) return;
+      const history = getHistory();
+      const now = new Date();
+      history.push({
+        restaurant_id: currentRestaurant.id,
+        name: currentRestaurant.name,
+        area: currentRestaurant.area,
+        price: currentRestaurant.avg_price,
+        timestamp: now.toISOString(),
+        date_display: now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0')
+      });
+      saveHistory(history);
+      alert(`🎉 恭喜決定吃【${currentRestaurant.name}】！\n紀錄已保存，近 3 天系統將為您避開，避免連吃同家。`);
+      document.getElementById('result-card').style.display = 'none';
+      updateTagPreview();
+    }
+
+    function initManualSelect() {
+      const sel = document.getElementById('sel-manual-rest');
+      const selAdv = document.getElementById('sel-advance-avoid-rest');
+      if (!sel || !selAdv) return;
+      sel.innerHTML = '';
+      selAdv.innerHTML = '';
+
+      RESTAURANTS.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = `${r.name} (${r.area} • $${r.avg_price})`;
+        sel.appendChild(opt);
+
+        const opt2 = document.createElement('option');
+        opt2.value = r.id;
+        opt2.textContent = `${r.name} (${r.area})`;
+        selAdv.appendChild(opt2);
+      });
+      onManualSelectRest();
+    }
+
+    function onManualSelectRest() {
+      const restId = parseInt(document.getElementById('sel-manual-rest').value);
+      const found = RESTAURANTS.find(r => r.id === restId);
+      if (found) {
+        document.getElementById('inp-manual-price').value = found.avg_price;
+      }
+    }
+
+    function addManualRecord() {
+      const restId = parseInt(document.getElementById('sel-manual-rest').value);
+      const price = parseInt(document.getElementById('inp-manual-price').value) || 0;
+      const found = RESTAURANTS.find(r => r.id === restId);
+      if (!found) return;
+
+      const history = getHistory();
+      const now = new Date();
+      history.push({
+        restaurant_id: found.id,
+        name: found.name,
+        area: found.area,
+        price: price,
+        timestamp: now.toISOString(),
+        date_display: now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0')
+      });
+      saveHistory(history);
+      alert(`✅ 成功補登用餐紀錄：【${found.name}】($${price}元)！`);
+      loadHistoryStats();
+      updateTagPreview();
+    }
+
+    function updateHistoryPrice(realIdx, newPriceInput) {
+      const val = parseInt(newPriceInput.value);
+      if (isNaN(val) || val < 0) {
+        alert("請輸入有效的金額！");
+        loadHistoryStats();
+        return;
+      }
+      const history = getHistory();
+      if (history[realIdx]) {
+        history[realIdx].price = val;
+        saveHistory(history);
+        loadHistoryStats();
+      }
+    }
+
+    function deleteHistoryItem(index) {
+      const history = getHistory();
+      const item = history[index];
+      if (confirm(`確定要刪除「${item.name} (${item.date_display})」這筆用餐紀錄嗎？`)) {
+        history.splice(index, 1);
+        saveHistory(history);
+        loadHistoryStats();
+        updateTagPreview();
+      }
+    }
+
+    function clearAllHistory() {
+      if (confirm("⚠️ 確定要清空所有用餐歷史紀錄嗎？這將會重置防重複機制與消費統計！")) {
+        localStorage.removeItem('ntu_food_history');
+        overrideUnexcludedIds.clear();
+        loadHistoryStats();
+        updateTagPreview();
+        alert("已清空所有用餐歷史紀錄！");
+      }
+    }
+
+    // ==========================================
+    // 避開名單管理模組（支援永久、時限、自訂時間）
+    // ==========================================
+    function toggleCustomAvoidDateInput() {
+      const type = document.getElementById('sel-advance-avoid-type').value;
+      document.getElementById('wrap-custom-avoid-dt').style.display = type === 'custom' ? 'block' : 'none';
+    }
+
+    function submitAdvanceAvoidRule() {
+      const restId = parseInt(document.getElementById('sel-advance-avoid-rest').value);
+      const avoidType = document.getElementById('sel-advance-avoid-type').value;
+      const note = document.getElementById('inp-avoid-note').value.trim();
+      const found = RESTAURANTS.find(r => r.id === restId);
+      if (!found) return;
+
+      const now = new Date();
+      let expireAt = null;
+      let typeKey = "permanent";
+
+      if (avoidType === 'days_1') {
+        typeKey = "timed";
+        expireAt = new Date(now.getTime() + 1 * 24 * 60 * 60 * 1000).toISOString();
+      } else if (avoidType === 'days_3') {
+        typeKey = "timed";
+        expireAt = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString();
+      } else if (avoidType === 'days_7') {
+        typeKey = "timed";
+        expireAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      } else if (avoidType === 'days_30') {
+        typeKey = "timed";
+        expireAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      } else if (avoidType === 'custom') {
+        typeKey = "timed";
+        const customVal = document.getElementById('inp-custom-avoid-dt').value;
+        if (!customVal) {
+          alert("請選擇自訂解鎖的日期與時間！");
+          return;
+        }
+        const customDate = new Date(customVal);
+        if (customDate <= now) {
+          alert("解鎖時間必須晚於目前時間！");
+          return;
+        }
+        expireAt = customDate.toISOString();
+      }
+
+      // 儲存規則
+      const rules = getAvoidRules().filter(r => r.restaurant_id !== restId);
+      rules.push({
+        restaurant_id: restId,
+        name: found.name,
+        type: typeKey,
+        expire_at: expireAt,
+        note: note,
+        created_at: now.toISOString()
+      });
+      saveAvoidRules(rules);
+
+      overrideUnexcludedIds.delete(restId);
+      document.getElementById('inp-avoid-note').value = '';
+
+      renderExcludedList();
+      updateTagPreview();
+      alert(`🚫 已成功將【${found.name}】加入避開名單！`);
+    }
+
+    function renderExcludedList() {
+      const avoidDict = getEffectiveAvoidedDict();
+      const ids = Object.keys(avoidDict).map(Number);
+      const container = document.getElementById('excluded-list');
+      container.innerHTML = '';
+
+      document.getElementById('excluded-count-title').textContent = `目前避開中名單 (共 ${ids.length} 家)`;
+
+      if (ids.length === 0) {
+        container.innerHTML = '<div style="padding: 20px; text-align: center; color: #64748B;">目前沒有任何被避開的店家，所有餐廳皆可正常推薦！</div>';
+        return;
+      }
+
+      ids.forEach(id => {
+        const found = RESTAURANTS.find(r => r.id === id);
+        if (!found) return;
+        const info = avoidDict[id];
+
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `
+          <div>
+            <div style="font-weight: 700; font-size: 1.05rem;">
+              ${found.name}
+              <span class="avoid-badge ${info.badgeClass}">
+                ${info.statusText}
+              </span>
+            </div>
+            <div style="font-size: 0.8rem; color: #64748B; margin-top:3px;">
+              📍 ${found.area} • 均價約 $${found.avg_price} • <span style="color:#B91C1C;">${info.note}</span>
+            </div>
+          </div>
+          <div>
+            <button class="btn-restore" onclick="unexcludeRestaurant(${found.id})">♻️ 解除避開 (重回候選)</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function unexcludeRestaurant(restId) {
+      sessionRejectedIds.delete(restId);
+
+      // 移除自訂避開規則
+      const rules = getAvoidRules().filter(r => r.restaurant_id !== restId);
+      saveAvoidRules(rules);
+
+      // 解鎖近期用餐避開
+      overrideUnexcludedIds.add(restId);
+
+      renderExcludedList();
+      updateTagPreview();
+      alert("✅ 已解除避開！該店家已恢復至推薦候選庫。");
+    }
+
+    function clearAllExcluded() {
+      if (confirm("⚠️ 確定要清空所有避開店家嗎？包含永久避開、時限避開與用餐冷卻將全部重置恢復！")) {
+        sessionRejectedIds.clear();
+        localStorage.removeItem('ntu_food_avoid_rules');
+
+        const recent = getRecentEatenIds(3);
+        recent.forEach(id => overrideUnexcludedIds.add(id));
+
+        renderExcludedList();
+        updateTagPreview();
+        alert("已重置所有避開店家！");
+      }
+    }
+
+    function renderAllList(list) {
+      const container = document.getElementById('all-restaurants-list');
+      container.innerHTML = '';
+      list.forEach(r => {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        
+        const tagsHtml = (r.tags || []).map(t => `<span style="background:#F1F5F9; color:#64748B; font-size:0.75rem; padding:2px 6px; border-radius:4px; margin-right:4px;">#${t}</span>`).join('');
+
+        item.innerHTML = `
+          <div style="flex: 1; padding-right: 15px;">
+            <div style="font-weight: 700; font-size: 1.05rem; margin-bottom: 3px;">
+              ${r.name}
+              <span style="font-size:0.78rem; font-weight:600; color:#8B1E1E; background:#FDF2F2; padding:2px 8px; border-radius:12px; margin-left:6px;">${(r.categories || []).join('/')}</span>
+            </div>
+            <div style="font-size: 0.85rem; color: #475569; margin-bottom: 6px;">${r.description || ''}</div>
+            <div style="margin-bottom: 4px;">${tagsHtml}</div>
+            <div style="font-size: 0.8rem; color: #64748B;">📍 ${r.area} • 均價約 $${r.avg_price} • ${r.dietary.join(', ') || '一般'}</div>
+          </div>
+          <a href="${r.map_url}" target="_blank" style="color: #0284C7; font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap;">查看地圖 ↗</a>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function filterAllRestaurants() {
+      const keyword = document.getElementById('inp-search').value.toLowerCase().trim();
+      const filtered = RESTAURANTS.filter(r => 
+        r.name.toLowerCase().includes(keyword) || 
+        r.area.toLowerCase().includes(keyword) ||
+        (r.description && r.description.toLowerCase().includes(keyword)) ||
+        (r.categories && r.categories.some(c => c.toLowerCase().includes(keyword))) ||
+        (r.tags && r.tags.some(t => t.toLowerCase().includes(keyword)))
+      );
+      renderAllList(filtered);
+    }
+
+    function loadHistoryStats() {
+      const history = getHistory();
+      const totalMeals = history.length;
+      let totalSpend = 0;
+      let areas = [];
+
+      history.forEach(h => {
+        totalSpend += (h.price || 0);
+        if (h.area) areas.push(h.area);
+      });
+
+      let topArea = "無";
+      if (areas.length > 0) {
+        const counts = {};
+        areas.forEach(a => counts[a] = (counts[a] || 0) + 1);
+        topArea = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+      }
+
+      document.getElementById('stat-count').textContent = totalMeals;
+      document.getElementById('stat-spend').textContent = '$' + (totalMeals > 0 ? Math.round(totalSpend / totalMeals) : 0);
+      document.getElementById('stat-area').textContent = topArea;
+
+      const listEl = document.getElementById('history-list');
+      listEl.innerHTML = '';
+      if (history.length === 0) {
+        listEl.innerHTML = '<div style="padding: 15px; color: #64748B;">尚無歷史用餐紀錄。</div>';
+        return;
+      }
+
+      history.slice().reverse().forEach((item, revIdx) => {
+        const realIdx = history.length - 1 - revIdx;
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <div>
+            <div style="font-weight: 600;">${item.name}</div>
+            <div style="font-size: 0.8rem; color: #64748B;">${item.date_display} • 📍${item.area}</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 0.85rem; color: var(--text-muted);">金額 $</span>
+            <input type="number" class="inp-price-edit" value="${item.price}" onchange="updateHistoryPrice(${realIdx}, this)" title="點此直接修改金額並自動存檔">
+            <button class="btn-del" onclick="deleteHistoryItem(${realIdx})">🗑️ 刪除</button>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    // 初始化並注入資料庫
+    initData().then(() => {
+      renderAllList(RESTAURANTS);
+      updateTagPreview();
+      initManualSelect();
+    });
+  </script>
+</body>
+</html>
